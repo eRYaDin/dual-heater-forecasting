@@ -1,6 +1,6 @@
 # Prediksi Suhu Sistem Dua Pemanas
 
-Capstone Mata Kuliah Pembelajaran Mesin Kelompok 1. Proyek ini membandingkan Ridge autoregresif, ANN, dan PINN untuk memprediksi suhu di dua sensor pada sistem dua pemanas.
+Capstone Mata Kuliah Pembelajaran Mesin Kelompok 1. Proyek ini membandingkan Ridge autoregresif, ANN, dan PINN untuk memprediksi suhu di dua sensor pada sistem dua pemanas dengan jadwal daya diketahui. Model pembanding mencakup persistensi, ekstrapolasi linear, dan simulasi neraca energi dengan parameter literatur maupun hasil kalibrasi.
 
 ## Anggota kelompok
 
@@ -13,18 +13,28 @@ Capstone Mata Kuliah Pembelajaran Mesin Kelompok 1. Proyek ini membandingkan Rid
 
 ## Cara menjalankan
 
-1. Buka salah satu notebook di Jupyter atau Google Colab.
-2. Pastikan `Dual Heating System.csv` berada di direktori kerja. Di Colab, unggah CSV ke sesi.
-3. Gunakan kernel Python 3 dengan paket `numpy`, `pandas`, `matplotlib`, `scikit-learn`, dan `torch`, lalu jalankan semua sel.
+1. Jalankan `python -m pip install -r requirements.txt` pada environment Python yang akan dipakai sebagai kernel.
+2. Buka notebook di Jupyter, VS Code, atau Google Colab dan pastikan `Dual Heating System.csv` ada di direktori kerja. Di Colab, unggah CSV ke sesi.
+3. Jalankan semua sel secara berurutan. Notebook gabungan menjalankan lebih banyak eksperimen dan menulis ulang hasil analisis serta gambar.
 
 ## Notebook
 
-- [Gabungan](Dual%20Heater%20Forecasting.ipynb) membandingkan ketiga model.
-- [Ridge](Dual%20Heater%20-%20Ridge.ipynb) melatih dan mengevaluasi regresi autoregresif dengan masukan daya.
-- [ANN](Dual%20Heater%20-%20ANN.ipynb) melatih dan mengevaluasi jaringan saraf.
-- [PINN](Dual%20Heater%20-%20PINN.ipynb) melatih dan mengevaluasi jaringan saraf dengan persamaan neraca energi.
+- [Gabungan](Dual%20Heater%20Forecasting.ipynb) memuat EDA, pembanding ODE, perbandingan Ridge/ANN/PINN, sensitivitas horizon dan riwayat, rolling-origin, dan pengujian data latih terbatas.
+- [Ridge](Dual%20Heater%20-%20Ridge.ipynb) berfokus pada regresi autoregresif, regularisasi L2, dan analisis kelompok koefisien.
+- [ANN](Dual%20Heater%20-%20ANN.ipynb) berfokus pada arsitektur MLP, tuning bertahap, dan variasi antarseed.
+- [PINN](Dual%20Heater%20-%20PINN.ipynb) berfokus pada neraca energi, kondisi awal, kalibrasi, bobot fisika, ablation, dan residual persamaan.
 
-Setiap notebook dapat dijalankan sendiri dari CSV yang sama. Target evaluasinya adalah kedua suhu pada horizon 10 detik dengan jadwal daya diketahui.
+Keempat notebook dapat dijalankan sendiri dari CSV yang sama. Perbandingan utama memakai horizon 10 detik dan pembagian kronologis 60/20/20. Kalibrasi memakai data latih dan pemilihan konfigurasi memakai data validasi. Suhu badan pemanas diperlakukan sebagai keadaan laten. Kolom T1 dan T2 berisi suhu sensor.
+
+## Hasil dan berkas keluaran
+
+Pada uji horizon 10 detik, MAE rata-rata kedua sensor adalah **0,1354 °C untuk ANN**, **0,1862 °C untuk Ridge**, dan **0,1958 °C untuk PINN**. Simulasi ODE menghasilkan **0,3402 °C** dengan parameter literatur dan **0,1863 °C** setelah kalibrasi. Koefisien kopling `Us` hasil kalibrasi mencapai batas bawah pencarian. Interpretasikan nilai itu sebagai parameter efektif dari rekaman ini.
+
+- [Data bersih](Dual_Heating_System_Clean.csv) dihasilkan dengan membuang timestamp yang tidak memuat pengukuran.
+- [Metrik dan skenario](results/metrics.csv), [hasil tuning](results/hyperparameter_results.csv), [prediksi](results/predictions.csv), dan [residual PINN](results/physics_residuals.csv) berasal dari eksekusi notebook gabungan.
+- [Parameter ODE](results/physics_parameters.csv), [ablation ODE](results/ode_ablation.csv), dan [grafik](figures) mendokumentasikan pemeriksaan fisika dan hasil evaluasi.
+
+Dataset hanya memuat satu eksperimen. Banyak jendela yang bertumpang tindih dapat berasal dari satu perubahan daya, sehingga galat transien dibaca sebagai hasil khusus rekaman ini.
 
 ## Acuan
 
