@@ -7,7 +7,7 @@ Capstone Mata Kuliah Pembelajaran Mesin Kelompok 1. Proyek ini membandingkan Rid
 | Akun GitHub | Nama |
 | --- | --- |
 | eRYaDin | Rafif Yasin Habibullah Wiryawan |
-| Belum diisi | Muhammad Fithroh Hikmal Labida |
+| hikmalabida143-web | Muhammad Fithroh Hikmal Labida |
 | Belum diisi | Khaira Zahra Firmansyah |
 | Belum diisi | Salisa Ahla Putri |
 
