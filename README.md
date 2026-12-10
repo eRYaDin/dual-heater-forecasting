@@ -1,45 +1,76 @@
 # Prediksi Suhu Sistem Dua Pemanas
 
-Capstone Mata Kuliah Pembelajaran Mesin Kelompok 1. Proyek ini membandingkan Ridge autoregresif, ANN, dan PINN untuk memprediksi suhu di dua sensor pada sistem dua pemanas dengan jadwal daya diketahui. Model pembanding mencakup persistensi, ekstrapolasi linear, dan simulasi neraca energi dengan parameter literatur maupun hasil kalibrasi.
+**Capstone Pembelajaran Mesin · Kelompok 1 · Fisika FMIPA Unpad**
 
-## Anggota kelompok
+Proyek ini membandingkan **Ridge, ANN, dan PINN** untuk memprediksi suhu pada dua sensor di alat percobaan TCLab selama **10 detik ke depan**. Model mendapat catatan daya dan suhu sebelumnya serta jadwal daya yang diasumsikan sudah diketahui.
 
-| Akun GitHub | Nama |
+Saat pemanas 1 diberi daya, suhu pada sensor 1 naik bertahap. Sebagian panas juga bisa sampai ke sisi kedua, sehingga sensor 2 dapat ikut menghangat walaupun pemanas 2 sedang mati. Pada data percobaan, H1 sama-sama 80% pada detik ke-20 dan ke-95, tetapi T1 naik dari 19,61 °C menjadi 31,60 °C. Itu sebabnya model perlu melihat riwayat pemanasan.
+
+## Mulai dari sini
+
+| Isi | Apa yang bisa dibaca atau dijalankan |
 | --- | --- |
-| eRYaDin | Rafif Yasin Habibullah Wiryawan |
-| Belum diisi | Muhammad Fithroh Hikmal Labida |
-| keikolyns | Khaira Zahra Firmansyah |
-| Salisa0203 | Salisa Ahla Putri |
+| [Penjelasan sistem dan data](Penjelasan_Prediksi%20Suhu%202%20Titik%20dalam%20Sistem%20tertutup%202%20Pemanas.ipynb) | Cara kerja dua pemanas, arti setiap kolom, contoh baris CSV, pembersihan, grafik daya dan suhu, serta contoh menyiapkan masukan untuk model. |
+| [Notebook gabungan Ridge, ANN, dan PINN](Dual%20Heater%20-%20Gabungan%20Ridge%20ANN%20PINN.ipynb) | Tiga eksperimen model beserta perbandingan pada waktu uji yang sama. Mulai dari sini kalau ingin menjalankan seluruh analisis. |
+| [Ridge](Arsip/Dual%20Heater%20-%20Ridge.ipynb) | Model linear dengan regularisasi L2 yang memakai riwayat suhu, riwayat daya, dan jadwal daya. Gabungan saat ini memakai Ridge versi arsip. |
+| [ANN revisi](Dual%20Heaterr%20-%20ANN.ipynb) | Jaringan saraf yang memakai durasi sejak daya terakhir berubah dan riwayat suhu relatif. Prediksi akhir dirata-ratakan dari sepuluh seed. |
+| [PINN revisi](Dual%20Heater%20PINN%20Model.ipynb) | Jaringan saraf yang ikut mempertimbangkan neraca energi dan respons sensor saat dilatih. Suhu bagian pemanas yang tidak diukur diperkirakan sebagai keadaan internal model. |
+
+## Data yang dipakai
+
+Sumbernya satu rekaman percobaan selama 600 detik. File [CSV mentah](Dual%20Heating%20System.csv) memuat 766 baris. Pada 165 baris, waktu ada tetapi semua pembacaan kosong. Setelah baris itu disaring, [CSV bersih](Dual_Heating_System_Clean.csv) berisi 601 pembacaan pada selang satu detik, dari detik 0 sampai 600.
+
+| Kolom | Isi | Satuan |
+| --- | --- | --- |
+| `Time` | Waktu sejak percobaan dimulai | detik |
+| `H1`, `H2` | Setelan daya pemanas 1 dan 2 | % |
+| `T1`, `T2` | Suhu yang dibaca sensor 1 dan 2 | °C |
+
+Angka daya dalam CSV adalah setelan kendali. Konversinya ke watt memakai faktor perangkat dari *Heating System Benchmark*. CSV berisi suhu kedua sensor, sedangkan suhu bagian pemanas dan suhu udara sekitar mengikuti asumsi model fisika.
+
+## Dari rekaman ke prediksi
+
+1. **Bersihkan dan baca respons alat.** Baris tanpa pembacaan disaring dengan *boolean masking*. Grafik waktu dipakai untuk melihat bagaimana suhu bergerak setelah setelan daya berubah. Heatmap Pearson merangkum hubungan antarvariabel pada waktu yang sama.
+2. **Susun contoh prediksi.** Model memakai pembacaan pada saat prediksi dibuat serta 1, 5, 10, dan 20 detik sebelumnya. Untuk prediksi yang dimulai pada detik 515, jadwal daya pada interval 515–524 dianggap sudah diketahui dan suhu yang ingin diprediksi berada pada detik 516–525.
+3. **Pisahkan data berdasarkan waktu.** Rekaman dibagi secara kronologis dengan proporsi 60% latih, 20% validasi, dan 20% uji. Jendela yang targetnya melintasi batas bagian dikeluarkan. Standardisasi belajar dari data latih, dan pemilihan konfigurasi memakai data validasi.
+4. **Bandingkan waktu uji yang sama.** Notebook gabungan mencocokkan waktu mulai, langkah prediksi, waktu target, dan bacaan aktual kedua sensor sebelum menghitung galat.
+
+## Hasil uji
+
+Hasil ini berasal dari eksekusi [notebook gabungan](Dual%20Heater%20-%20Gabungan%20Ridge%20ANN%20PINN.ipynb) menggunakan **112 jendela uji** dengan target pada detik 480–600. MAE dirata-ratakan untuk kedua sensor. Semakin kecil nilainya, semakin dekat prediksi dengan pengukuran.
+
+| Model | MAE seluruh langkah 1–10 s | MAE tepat 10 s ke depan | RMSE tepat 10 s ke depan |
+| --- | ---: | ---: | ---: |
+| Ridge | 0,12673 °C | 0,18623 °C | 0,21761 °C |
+| ANN | **0,08849 °C** | **0,10520 °C** | **0,13024 °C** |
+| PINN | 0,11110 °C | 0,14823 °C | 0,18858 °C |
+
+ANN memperoleh MAE terendah pada rekaman ini. Ketiga model memakai pasangan waktu uji yang sama, tetapi fitur dan cara pelatihannya berbeda. Karena itu, hasil ini membandingkan konfigurasi yang dipakai dalam proyek. Sepuluh jendela uji yang berisi perubahan daya berasal dari kejadian H2 yang sama pada detik 520. Bagian akhir notebook gabungan membahas galat per sensor dan di sekitar perubahan daya tersebut.
 
 ## Cara menjalankan
 
-1. Jalankan `python -m pip install -r requirements.txt` pada environment Python yang akan dipakai sebagai kernel.
-2. Buka notebook di Jupyter, VS Code, atau Google Colab dan pastikan `Dual Heating System.csv` ada di direktori kerja. Di Colab, unggah CSV ke sesi.
-3. Jalankan semua sel secara berurutan. Notebook gabungan menjalankan lebih banyak eksperimen dan menulis ulang hasil analisis serta gambar.
+Dari direktori utama repositori, pasang paket pada Python yang juga akan dipakai sebagai kernel:
 
-## Notebook
+```bash
+python -m pip install -r requirements.txt
+```
 
-- [Penjelasan Prediksi Suhu 2 Titik dalam Sistem Tertutup 2 Pemanas](Penjelasan_Prediksi%20Suhu%202%20Titik%20dalam%20Sistem%20tertutup%202%20Pemanas.ipynb) menjelaskan masalah dua pemanas, skema sistem, arti kolom, pembersihan, respons termal, dan pembentukan jendela prediksi.
-- [ANN revisi](Dual%20Heaterr%20-%20ANN.ipynb) adalah notebook ANN yang ada di direktori utama.
+Buka notebook di Jupyter atau VS Code, lalu jalankan sel dari atas. Saat memakai Colab, unggah `Dual Heating System.csv` ke direktori kerja; `Dual_Heating_System_Clean.csv` dapat disertakan untuk pemeriksaan data bersih pada ANN. Saat membuka notebook Ridge dari folder `Arsip/`, gunakan direktori utama repositori sebagai direktori kerja kernel.
 
-### Arsip notebook sebelumnya
+Notebook gabungan melatih ulang ketiga model. Selama dijalankan, notebook membuat `Ridge_predictions_test.csv`, `ANN_predictions_test.csv`, dan `PINN_predictions_test.csv` dengan prediksi kedua sensor untuk setiap jendela dan langkah horizon. Tabel serta grafik perbandingannya ditampilkan di bagian akhir notebook.
 
-- [Gabungan](Arsip/Dual%20Heater%20Forecasting.ipynb) memuat EDA, pembanding ODE, perbandingan Ridge/ANN/PINN, sensitivitas horizon dan riwayat, rolling-origin, dan pengujian data latih terbatas.
-- [Ridge](Arsip/Dual%20Heater%20-%20Ridge.ipynb) berfokus pada regresi autoregresif, regularisasi L2, dan analisis kelompok koefisien.
-- [ANN](Arsip/Dual%20Heater%20-%20ANN.ipynb) berfokus pada arsitektur MLP, tuning bertahap, dan variasi antarseed.
-- [PINN](Arsip/Dual%20Heater%20-%20PINN.ipynb) berfokus pada neraca energi, kondisi awal, kalibrasi, bobot fisika, ablation, dan residual persamaan.
+## Eksperimen sebelumnya
 
-Keempat notebook arsip memakai CSV dari direktori utama. Jika kernel terbuka dari folder Arsip, pindahkan direktori kerja ke direktori utama sebelum menjalankan sel notebook. Perbandingan utama memakai horizon 10 detik dan pembagian kronologis 60/20/20. Kalibrasi memakai data latih dan pemilihan konfigurasi memakai data validasi. Suhu badan pemanas diperlakukan sebagai keadaan laten. Kolom T1 dan T2 berisi suhu sensor.
+Folder [Arsip](Arsip/) menyimpan notebook terdahulu, termasuk [gabungan versi sebelumnya](Arsip/Dual%20Heater%20Forecasting.ipynb) yang memuat persistensi, ekstrapolasi linear, simulasi fisika ODE, dan uji sensitivitas. Folder [results](results/) dan [figures](figures/) menyimpan keluaran dari eksekusi versi tersebut. Angka pada tabel di atas mengikuti gabungan terbaru.
 
-## Hasil dan berkas keluaran
+## Anggota Kelompok 1
 
-Pada uji horizon 10 detik di notebook gabungan versi arsip, MAE rata-rata kedua sensor adalah **0,1354 °C untuk ANN**, **0,1862 °C untuk Ridge**, dan **0,1958 °C untuk PINN**. Simulasi ODE menghasilkan **0,3402 °C** dengan parameter literatur dan **0,1863 °C** setelah kalibrasi. Koefisien kopling `Us` hasil kalibrasi mencapai batas bawah pencarian. Interpretasikan nilai itu sebagai parameter efektif dari rekaman ini.
-
-- [Data bersih](Dual_Heating_System_Clean.csv) dihasilkan dengan membuang timestamp yang tidak memuat pengukuran.
-- [Metrik dan skenario](results/metrics.csv), [hasil tuning](results/hyperparameter_results.csv), [prediksi](results/predictions.csv), dan [residual PINN](results/physics_residuals.csv) berasal dari eksekusi notebook gabungan.
-- [Parameter ODE](results/physics_parameters.csv), [ablation ODE](results/ode_ablation.csv), dan [grafik](figures) mendokumentasikan pemeriksaan fisika dan hasil evaluasi.
-
-Dataset hanya memuat satu eksperimen. Banyak jendela yang bertumpang tindih dapat berasal dari satu perubahan daya, sehingga galat transien dibaca sebagai hasil khusus rekaman ini.
+| Nama | GitHub |
+| --- | --- |
+| Rafif Yasin Habibullah Wiryawan | [eRYaDin](https://github.com/eRYaDin) |
+| Muhammad Fithroh Hikmal Labida | |
+| Khaira Zahra Firmansyah | [keikolyns](https://github.com/keikolyns) |
+| Salisa Ahla Putri | [Salisa0203](https://github.com/Salisa0203) |
 
 ## Acuan
 
