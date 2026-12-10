@@ -68,7 +68,7 @@ Folder [Arsip](Arsip/) menyimpan notebook terdahulu, termasuk [gabungan versi se
 | Nama | GitHub |
 | --- | --- |
 | Rafif Yasin Habibullah Wiryawan | [eRYaDin](https://github.com/eRYaDin) |
-| Muhammad Fithroh Hikmal Labida | |
+| Muhammad Fithroh Hikmal Labida | [hikmalabida143-web](https://github.com/hikmalabida143-web) |
 | Khaira Zahra Firmansyah | [keikolyns](https://github.com/keikolyns) |
 | Salisa Ahla Putri | [Salisa0203](https://github.com/Salisa0203) |
 
