@@ -12,7 +12,7 @@ Saat pemanas 1 diberi daya, suhu pada sensor 1 naik bertahap. Sebagian panas jug
 | --- | --- |
 | [Penjelasan sistem dan data](Penjelasan_Prediksi%20Suhu%202%20Titik%20dalam%20Sistem%20tertutup%202%20Pemanas.ipynb) | Cara kerja dua pemanas, arti setiap kolom, contoh baris CSV, pembersihan, grafik daya dan suhu, serta contoh menyiapkan masukan untuk model. |
 | [Notebook gabungan Ridge, ANN, dan PINN](Dual%20Heater%20-%20Gabungan%20Ridge%20ANN%20PINN.ipynb) | Tiga eksperimen model beserta perbandingan pada waktu uji yang sama. Mulai dari sini kalau ingin menjalankan seluruh analisis. |
-| [Ridge](Arsip/Dual%20Heater%20-%20Ridge.ipynb) | Model linear dengan regularisasi L2 yang memakai riwayat suhu, riwayat daya, dan jadwal daya. Gabungan saat ini memakai Ridge versi arsip. |
+| [Ridge revisi 2](dual_heater_ridge_revisi_2.ipynb) | Model linear dengan regularisasi L2 yang memakai riwayat suhu, riwayat daya, dan jadwal daya. Pemilihan regularisasi menggunakan seluruh langkah prediksi pada data validasi. |
 | [ANN revisi](Dual%20Heaterr%20-%20ANN.ipynb) | Jaringan saraf yang memakai durasi sejak daya terakhir berubah dan riwayat suhu relatif. Prediksi akhir dirata-ratakan dari sepuluh seed. |
 | [PINN revisi](Dual%20Heater%20PINN%20Model.ipynb) | Jaringan saraf yang ikut mempertimbangkan neraca energi dan respons sensor saat dilatih. Suhu bagian pemanas yang tidak diukur diperkirakan sebagai keadaan internal model. |
 
@@ -41,7 +41,7 @@ Hasil ini berasal dari eksekusi [notebook gabungan](Dual%20Heater%20-%20Gabungan
 
 | Model | MAE seluruh langkah 1–10 s | MAE tepat 10 s ke depan | RMSE tepat 10 s ke depan |
 | --- | ---: | ---: | ---: |
-| Ridge | 0,12673 °C | 0,18623 °C | 0,21761 °C |
+| Ridge | 0,12650 °C | 0,18639 °C | 0,21812 °C |
 | ANN | **0,08849 °C** | **0,10520 °C** | **0,13024 °C** |
 | PINN | 0,11110 °C | 0,14823 °C | 0,18858 °C |
 
@@ -55,7 +55,7 @@ Dari direktori utama repositori, pasang paket pada Python yang juga akan dipakai
 python -m pip install -r requirements.txt
 ```
 
-Buka notebook di Jupyter atau VS Code, lalu jalankan sel dari atas. Saat memakai Colab, unggah `Dual Heating System.csv` ke direktori kerja; `Dual_Heating_System_Clean.csv` dapat disertakan untuk pemeriksaan data bersih pada ANN. Saat membuka notebook Ridge dari folder `Arsip/`, gunakan direktori utama repositori sebagai direktori kerja kernel.
+Buka notebook di Jupyter atau VS Code, lalu jalankan sel dari atas. Saat memakai Colab, unggah `Dual Heating System.csv` ke direktori kerja; `Dual_Heating_System_Clean.csv` dapat disertakan untuk pemeriksaan data bersih pada ANN. Saat menjalankan notebook di folder `Arsip/`, gunakan direktori utama repositori sebagai direktori kerja kernel.
 
 Notebook gabungan melatih ulang ketiga model. Selama dijalankan, notebook membuat `Ridge_predictions_test.csv`, `ANN_predictions_test.csv`, dan `PINN_predictions_test.csv` dengan prediksi kedua sensor untuk setiap jendela dan langkah horizon. Tabel serta grafik perbandingannya ditampilkan di bagian akhir notebook.
 
