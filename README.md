@@ -19,6 +19,7 @@ Capstone Mata Kuliah Pembelajaran Mesin Kelompok 1. Proyek ini membandingkan Rid
 
 ## Notebook
 
+- [Mengenal Sistem dan Dataset](Mengenal%20Sistem%20dan%20Dataset.ipynb) menjelaskan masalah dua pemanas, skema sistem, arti kolom, pembersihan, respons termal, dan pembentukan jendela prediksi.
 - [ANN revisi](Dual%20Heaterr%20-%20ANN.ipynb) adalah notebook ANN yang ada di direktori utama.
 
 ### Arsip notebook sebelumnya
