@@ -19,16 +19,20 @@ Capstone Mata Kuliah Pembelajaran Mesin Kelompok 1. Proyek ini membandingkan Rid
 
 ## Notebook
 
-- [Gabungan](Dual%20Heater%20Forecasting.ipynb) memuat EDA, pembanding ODE, perbandingan Ridge/ANN/PINN, sensitivitas horizon dan riwayat, rolling-origin, dan pengujian data latih terbatas.
-- [Ridge](Dual%20Heater%20-%20Ridge.ipynb) berfokus pada regresi autoregresif, regularisasi L2, dan analisis kelompok koefisien.
-- [ANN](Dual%20Heater%20-%20ANN.ipynb) berfokus pada arsitektur MLP, tuning bertahap, dan variasi antarseed.
-- [PINN](Dual%20Heater%20-%20PINN.ipynb) berfokus pada neraca energi, kondisi awal, kalibrasi, bobot fisika, ablation, dan residual persamaan.
+- [ANN revisi](Dual%20Heaterr%20-%20ANN.ipynb) adalah notebook ANN yang ada di direktori utama.
 
-Keempat notebook dapat dijalankan sendiri dari CSV yang sama. Perbandingan utama memakai horizon 10 detik dan pembagian kronologis 60/20/20. Kalibrasi memakai data latih dan pemilihan konfigurasi memakai data validasi. Suhu badan pemanas diperlakukan sebagai keadaan laten. Kolom T1 dan T2 berisi suhu sensor.
+### Arsip notebook sebelumnya
+
+- [Gabungan](Arsip/Dual%20Heater%20Forecasting.ipynb) memuat EDA, pembanding ODE, perbandingan Ridge/ANN/PINN, sensitivitas horizon dan riwayat, rolling-origin, dan pengujian data latih terbatas.
+- [Ridge](Arsip/Dual%20Heater%20-%20Ridge.ipynb) berfokus pada regresi autoregresif, regularisasi L2, dan analisis kelompok koefisien.
+- [ANN](Arsip/Dual%20Heater%20-%20ANN.ipynb) berfokus pada arsitektur MLP, tuning bertahap, dan variasi antarseed.
+- [PINN](Arsip/Dual%20Heater%20-%20PINN.ipynb) berfokus pada neraca energi, kondisi awal, kalibrasi, bobot fisika, ablation, dan residual persamaan.
+
+Keempat notebook arsip memakai CSV dari direktori utama. Jika kernel terbuka dari folder Arsip, pindahkan direktori kerja ke direktori utama sebelum menjalankan sel notebook. Perbandingan utama memakai horizon 10 detik dan pembagian kronologis 60/20/20. Kalibrasi memakai data latih dan pemilihan konfigurasi memakai data validasi. Suhu badan pemanas diperlakukan sebagai keadaan laten. Kolom T1 dan T2 berisi suhu sensor.
 
 ## Hasil dan berkas keluaran
 
-Pada uji horizon 10 detik, MAE rata-rata kedua sensor adalah **0,1354 °C untuk ANN**, **0,1862 °C untuk Ridge**, dan **0,1958 °C untuk PINN**. Simulasi ODE menghasilkan **0,3402 °C** dengan parameter literatur dan **0,1863 °C** setelah kalibrasi. Koefisien kopling `Us` hasil kalibrasi mencapai batas bawah pencarian. Interpretasikan nilai itu sebagai parameter efektif dari rekaman ini.
+Pada uji horizon 10 detik di notebook gabungan versi arsip, MAE rata-rata kedua sensor adalah **0,1354 °C untuk ANN**, **0,1862 °C untuk Ridge**, dan **0,1958 °C untuk PINN**. Simulasi ODE menghasilkan **0,3402 °C** dengan parameter literatur dan **0,1863 °C** setelah kalibrasi. Koefisien kopling `Us` hasil kalibrasi mencapai batas bawah pencarian. Interpretasikan nilai itu sebagai parameter efektif dari rekaman ini.
 
 - [Data bersih](Dual_Heating_System_Clean.csv) dihasilkan dengan membuang timestamp yang tidak memuat pengukuran.
 - [Metrik dan skenario](results/metrics.csv), [hasil tuning](results/hyperparameter_results.csv), [prediksi](results/predictions.csv), dan [residual PINN](results/physics_residuals.csv) berasal dari eksekusi notebook gabungan.
